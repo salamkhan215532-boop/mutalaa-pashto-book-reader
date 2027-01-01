@@ -26,8 +26,8 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: dart run tool/verify_book_asset.dart
-      - run: flutter build apk --release
+      - run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-*-release.apk
