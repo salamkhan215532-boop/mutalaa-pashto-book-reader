@@ -21,4 +21,4 @@ flutter run
 
 GitHub Actions builds a release APK on pushes, pull requests, and manual dispatch. The workflow uploads `app-release.apk` as an artifact. It is suitable for testing and direct installation; publishing through Google Play requires a production signing key and corresponding protected GitHub secrets.
 
-The app targets Android 10 or newer so selected quote images can be saved through scoped gallery storage without broad storage permissions. It uses Android's built-in Arabic-script font fallback and native Android storage/share APIs. Sharing a quote also writes its image to the gallery. The app has no third-party runtime Dart dependencies or internet permission; `flutter_test` is used for development tests.
+The app targets Android 10 or newer so selected quote images can be saved through scoped gallery storage without broad storage permissions. It uses Android's built-in Arabic-script font fallback and native Android storage/share APIs. Sharing a quote also writes its image to the gallery. It requests no internet permission; book reading, search, bookmarks, and settings are offline.

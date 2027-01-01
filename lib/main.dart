@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'book_content.dart';
@@ -289,7 +288,7 @@ class HomeScreen extends StatelessWidget {
               darkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
             ),
           ),
-          IconButton(
+          const IconButton(
             tooltip: 'اپلیکیشن بندول',
             onPressed: SystemNavigator.pop,
             icon: const Icon(Icons.exit_to_app_rounded),
@@ -831,7 +830,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 onChanged: widget.onDarkModeChanged,
                 secondary: const Icon(Icons.dark_mode_rounded),
               ),
-              ListTile(
+              const ListTile(
                 leading: const Icon(Icons.exit_to_app_rounded),
                 title: const Text('اپلیکیشن بندول'),
                 onTap: SystemNavigator.pop,
@@ -1019,7 +1018,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<int?>(
-                  value: _chapterIndex,
+                  initialValue: _chapterIndex,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'د لټون ځای',
