@@ -19,6 +19,6 @@ flutter run
 
 ## Build APK
 
-GitHub Actions builds a release APK on pushes, pull requests, and manual dispatch. The workflow uploads `app-release.apk` as an artifact. It is suitable for testing and direct installation; publishing through Google Play requires a production signing key and corresponding protected GitHub secrets.
+GitHub Actions builds release APKs on pushes, pull requests, and manual dispatch. The workflow uploads separate ARM APKs: `app-arm64-v8a-release.apk` for most modern Android phones and `app-armeabi-v7a-release.apk` for 32-bit ARM devices. Download them from the successful workflow run's `app-release-apk` artifact. These APKs are suitable for testing and direct installation; publishing through Google Play requires a production signing key and corresponding protected GitHub secrets.
 
 The app targets Android 10 or newer so selected quote images can be saved through scoped gallery storage without broad storage permissions. It uses Android's built-in Arabic-script font fallback and native Android storage/share APIs. Sharing a quote also writes its image to the gallery. It requests no internet permission; book reading, search, bookmarks, and settings are offline.
