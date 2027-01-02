@@ -959,13 +959,30 @@ class SearchScreen extends StatefulWidget {
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
+class SearchScreen extends StatefulWidget {
+  const SearchScreen({
+    required this.book,
+    required this.initialChapterIndex,
+    super.key,
+  });
+
+  final BookContent book;
+  final int initialChapterIndex;
+
+  @override
+  State<SearchScreen> createState() => _SearchScreenState();
+}
+
 class _SearchScreenState extends State<SearchScreen> {
-  final TextEditingController _queryController = TextEditingController();
+  final TextEditingController _queryController =
+      TextEditingController();
+
   int? _chapterIndex;
 
   @override
   void initState() {
     super.initState();
+
     _chapterIndex = widget.initialChapterIndex;
   }
 
@@ -975,48 +992,100 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
+  // د لټون پایلې
   List<int> get _results {
-    final query = _queryController.text.trim().toLowerCase();
-    if (query.isEmpty) return [];
-    final start = _chapterIndex == null
-        ? 0
-        : widget.book.chapters[_chapterIndex!].startLine;
-    final end = _chapterIndex == null
-        ? widget.book.lines.length
-        : widget.book.endLineForChapter(_chapterIndex!);
+    final query = BookContent.normalizeForSearch(
+      _queryController.text,
+    );
+
+    if (query.isEmpty) {
+      return [];
+    }
+
+    final int start;
+    final int end;
+
+    if (_chapterIndex == null) {
+      start = 0;
+      end = widget.book.lines.length;
+    } else {
+      final chapterIndex = _chapterIndex!;
+
+      if (chapterIndex < 0 ||
+          chapterIndex >= widget.book.chapters.length) {
+        return [];
+      }
+
+      start = widget.book.chapters[chapterIndex].startLine;
+      end = widget.book.endLineForChapter(chapterIndex);
+    }
+
     final matches = <int>[];
+
     for (var index = start; index < end; index++) {
-      if (widget.book.lines[index].toLowerCase().contains(query)) {
+      final normalizedLine =
+          BookContent.normalizeForSearch(
+        widget.book.lines[index],
+      );
+
+      if (normalizedLine.contains(query)) {
         matches.add(index);
-        if (matches.length == 200) break;
       }
     }
+
     return matches;
   }
 
   @override
   Widget build(BuildContext context) {
     final results = _results;
+    final hasQuery =
+        _queryController.text.trim().isNotEmpty;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('په کتاب کې لټون')),
+      appBar: AppBar(
+        title: const Text('په کتاب کې لټون'),
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              10,
+            ),
             child: Column(
               children: [
                 TextField(
                   controller: _queryController,
                   autofocus: true,
                   textDirection: TextDirection.rtl,
-                  decoration: const InputDecoration(
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
                     hintText: 'د لټون ټکی ولیکئ',
-                    prefixIcon: Icon(Icons.search_rounded),
-                    border: OutlineInputBorder(),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                    ),
+                    suffixIcon: IconButton(
+                      tooltip: 'پاکول',
+                      onPressed: () {
+                        _queryController.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(
+                        Icons.close_rounded,
+                      ),
+                    ),
+                    border: const OutlineInputBorder(),
                   ),
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) {
+                    setState(() {});
+                  },
                 ),
-                const SizedBox(height: 8),
+
+                const SizedBox(height: 10),
+
                 DropdownButtonFormField<int?>(
                   initialValue: _chapterIndex,
                   isExpanded: true,
@@ -1043,45 +1112,91 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                       ),
                   ],
-                  onChanged: (value) => setState(() => _chapterIndex = value),
+                  onChanged: (value) {
+                    setState(() {
+                      _chapterIndex = value;
+                    });
+                  },
                 ),
               ],
             ),
           ),
-          if (_queryController.text.trim().isNotEmpty)
+
+          // د موندل شويو پايلو شمېر
+          if (hasQuery)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 6,
+              ),
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  results.length == 200
-                      ? 'لږ تر لږه ۲۰۰ پایلې'
-                      : 'پایلې: ${results.length}',
+                  'موندل شوي پایلې: ${results.length}',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context)
+                        .colorScheme.primary,
+                  ),
                 ),
               ),
             ),
+
+          // د لټون پايلې
           Expanded(
             child: results.isEmpty
                 ? Center(
                     child: Text(
-                      _queryController.text.isEmpty
-                          ? 'د لټون ټکی ولیکئ.'
-                          : 'پایله ونه موندل شوه.',
+                      hasQuery
+                          ? 'پایله ونه موندل شوه.'
+                          : 'د لټون ټکی ولیکئ.',
+                      textAlign: TextAlign.center,
                     ),
                   )
                 : ListView.separated(
                     itemCount: results.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    separatorBuilder: (_, index) =>
+                        const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final lineIndex = results[index];
+
+                      final chapterIndex =
+                          widget.book.chapterIndexAt(
+                        lineIndex,
+                      );
+
+                      final chapter =
+                          widget.book.chapters[chapterIndex];
+
                       return ListTile(
+                        leading: const Icon(
+                          Icons.menu_book_rounded,
+                        ),
                         title: Text(
                           widget.book.lines[lineIndex],
-                          maxLines: 3,
+                          maxLines: 4,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(height: 1.7),
+                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                            height: 1.8,
+                          ),
                         ),
-                        onTap: () => Navigator.of(context).pop(lineIndex),
+                        subtitle: Text(
+                          chapter.title,
+                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.rtl,
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_left_rounded,
+                        ),
+                        onTap: () {
+                          Navigator.of(context).pop(
+                            lineIndex,
+                          );
+                        },
                       );
                     },
                   ),
