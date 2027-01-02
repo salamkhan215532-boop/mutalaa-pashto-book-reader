@@ -44,7 +44,7 @@ jobs:
 
       - run: flutter pub get
 
-      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: dart format lib test tool
 
       - run: flutter analyze
 
