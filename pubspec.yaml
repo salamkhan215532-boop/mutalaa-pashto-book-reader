@@ -22,3 +22,4 @@ flutter:
   assets:
     - assets/books/book.txt
     - assets/books/mutalea.pdf
+    - assets/books/search_index.json
