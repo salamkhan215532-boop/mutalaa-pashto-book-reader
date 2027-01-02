@@ -84,8 +84,9 @@ class BookContent {
         .replaceFirst('\uFEFF', '')
         .split('\n');
 
-    // د فایل په پای کې اضافي تشې کرښې لرې کول.
-    while (lines.isNotEmpty && lines.last.trim().isEmpty) {
+    // یوازې د فایل په پای کې د اضافي newline کرښه لرې کول.
+    // نورې تشې کرښې د کتاب د اصلي متن برخه ګڼل کېږي.
+    if (lines.isNotEmpty && lines.last.isEmpty) {
       lines.removeLast();
     }
 
