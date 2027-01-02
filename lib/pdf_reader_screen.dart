@@ -3,7 +3,12 @@ import 'package:pdfx/pdfx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PdfReaderScreen extends StatefulWidget {
-  const PdfReaderScreen({super.key});
+  const PdfReaderScreen({
+    super.key,
+    this.initialPage = 1,
+  });
+
+  final int initialPage;
 
   @override
   State<PdfReaderScreen> createState() => _PdfReaderScreenState();
@@ -36,7 +41,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     try {
       final preferences = await SharedPreferences.getInstance();
 
-      final savedPage = preferences.getInt(_lastPageKey) ?? 1;
+      // که مخکې لوستل شوې پاڼه وي، هماغه پرانیستل کېږي.
+      // که نه وي، د ټاکل شوې لومړنۍ پاڼې څخه پیل کېږي.
+      final savedPage =
+          preferences.getInt(_lastPageKey) ?? widget.initialPage;
 
       final savedBookmarks =
           preferences.getStringList(_bookmarksKey) ?? [];
@@ -192,9 +200,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   // پیغام ښودل
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
+      SnackBar(content: Text(message)),
     );
   }
 
@@ -279,7 +285,6 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
           ),
         ],
       ),
-
       body: _loading
           ? const Center(
               child: CircularProgressIndicator(),
@@ -307,25 +312,21 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                       onDocumentLoaded: (document) {
                         if (!mounted) return;
 
+                        final total = document.pagesCount;
+
                         setState(() {
-                          _totalPages = document.pagesCount;
+                          _totalPages = total;
 
                           _currentPage = _currentPage
-                              .clamp(1, _totalPages)
+                              .clamp(1, total)
                               .toInt();
 
                           _bookmarks = _bookmarks
-                              .where(
-                                (page) => page <= _totalPages,
-                              )
+                              .where((page) => page <= total)
                               .toList();
                         });
 
                         _saveBookmarks();
-
-                        if (_currentPage > _totalPages) {
-                          _goToPage(_totalPages);
-                        }
                       },
                       onDocumentError: (error) {
                         if (!mounted) return;
@@ -335,7 +336,6 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                         });
                       },
                     ),
-
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -354,7 +354,6 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                   Icons.chevron_right_rounded,
                 ),
               ),
-
               TextButton(
                 onPressed: _showPageDialog,
                 child: Text(
@@ -365,7 +364,6 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                   ),
                 ),
               ),
-
               IconButton.filledTonal(
                 tooltip: 'راتلونکې پاڼه',
                 onPressed: _currentPage < _totalPages
@@ -375,7 +373,6 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                   Icons.chevron_left_rounded,
                 ),
               ),
-
               IconButton(
                 tooltip: _bookmarks.contains(_currentPage)
                     ? 'نښه لرې کول'
