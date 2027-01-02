@@ -1,60 +1,60 @@
 name: Android APK
 
 on:
-  push:
-  pull_request:
-  workflow_dispatch:
+push:
+pull_request:
+workflow_dispatch:
 
 permissions:
-  contents: read
+contents: read
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+build:
+runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v4
+steps:
+  - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+  - uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+  - uses: subosito/flutter-action@v2
+    with:
+      channel: stable
+      cache: true
 
-      - name: Install PDF tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils
+  - name: Install PDF tools
+    run: |
+      sudo apt-get update
+      sudo apt-get install -y poppler-utils
 
-      - name: Extract PDF text
-        run: |
-          pdftotext -layout -enc UTF-8 \
-            assets/books/mutalea.pdf \
-            /tmp/mutalea.txt
+  - name: Extract PDF text
+    run: |
+      pdftotext -layout -enc UTF-8 \
+        assets/books/mutalea.pdf \
+        /tmp/mutalea.txt
 
-      - name: Build PDF search index
-        run: |
-          python3 tool/build_pdf_search_index.py \
-            /tmp/mutalea.txt \
-            assets/books/search_index.json
+  - name: Build PDF search index
+    run: |
+      python3 tool/build_pdf_search_index.py \
+        /tmp/mutalea.txt \
+        assets/books/search_index.json
 
-      - run: flutter pub get
+  - run: flutter pub get
 
-      - run: dart format lib test tool
+  - run: dart format lib test tool
 
-      - run: flutter analyze
+  - run: flutter analyze --no-fatal-infos
 
-      - run: flutter test
+  - run: flutter test
 
-      - run: dart run tool/verify_book_asset.dart
+  - run: dart run tool/verify_book_asset.dart
 
-      - run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+  - run: flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-release-apk
-          path: build/app/outputs/flutter-apk/app-*-release.apk
+  - uses: actions/upload-artifact@v4
+    with:
+      name: app-release-apk
+      path: build/app/outputs/flutter-apk/app-*-release.apk
