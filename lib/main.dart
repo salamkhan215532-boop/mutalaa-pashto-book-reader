@@ -307,7 +307,7 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
         children: [
-          // د کتاب اصلي پېژندپاڼه
+          // د کتاب اصلي پېژندنه
           Container(
             padding: const EdgeInsets.all(26),
             decoration: BoxDecoration(
@@ -366,7 +366,7 @@ class HomeScreen extends StatelessWidget {
                   style: TextStyle(
                     color: Color(0xFFE8EEE8),
                     fontSize: 16,
-                    height: 1.8,
+                    height: 1.7,
                   ),
                 ),
               ],
@@ -393,7 +393,7 @@ class HomeScreen extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // دوامداره مطالعه
+          // مطالعه روانه کړئ
           OutlinedButton.icon(
             onPressed: () => onOpenReader(lastLine),
             icon: const Icon(Icons.play_arrow_rounded),
@@ -405,7 +405,7 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
 
-          // د مطالعې نښه شوی ځای
+          // نښه شوی ځای
           if (bookmarks.isNotEmpty) ...[
             const SizedBox(height: 14),
             Card(
@@ -468,7 +468,7 @@ class HomeScreen extends StatelessWidget {
 
           const SizedBox(height: 22),
 
-          // د کتاب د چمتو کوونکو معلومات
+          // د کتاب اړوند معلومات
           Text(
             'د کتاب په اړه',
             style: theme.textTheme.titleLarge?.copyWith(
@@ -479,41 +479,40 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 8),
 
           Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: const [
-                  _BookInfoRow(
-                    icon: Icons.person_rounded,
-                    title: 'مؤلف',
-                    value: 'مولانا محمد اسحاق ملاخیل',
+            child: Column(
+              children: const [
+                ListTile(
+                  leading: Icon(Icons.person_rounded),
+                  title: Text('مؤلف'),
+                  subtitle: Text('مولانا محمد اسحاق ملاخیل'),
+                ),
+                Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.fact_check_rounded),
+                  title: Text('نظرثاني'),
+                  subtitle: Text('مفتي رحیم الله احمدي'),
+                ),
+                Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.account_balance_rounded),
+                  title: Text('ناشر'),
+                  subtitle: Text(
+                    'جامعه تعلیم الاسلام، مارکو، ننګرهار',
                   ),
-                  Divider(height: 24),
-                  _BookInfoRow(
-                    icon: Icons.fact_check_rounded,
-                    title: 'نظرثاني',
-                    value: 'مفتي رحیم الله احمدي',
-                  ),
-                  Divider(height: 24),
-                  _BookInfoRow(
-                    icon: Icons.account_balance_rounded,
-                    title: 'ناشر',
-                    value: 'جامعه تعلیم الاسلام، مارکو، ننګرهار',
-                  ),
-                  Divider(height: 24),
-                  _BookInfoRow(
-                    icon: Icons.design_services_rounded,
-                    title: 'ډیزاینر',
-                    value: 'رحیم الله احمدي',
-                  ),
-                  Divider(height: 24),
-                  _BookInfoRow(
-                    icon: Icons.phone_rounded,
-                    title: 'د اړیکې شمېره',
-                    value: '0775256211',
-                  ),
-                ],
-              ),
+                ),
+                Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.design_services_rounded),
+                  title: Text('ډیزاینر'),
+                  subtitle: Text('رحیم الله احمدي'),
+                ),
+                Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.phone_rounded),
+                  title: Text('د اړیکې شمېره'),
+                  subtitle: Text('0775256211'),
+                ),
+              ],
             ),
           ),
         ],
@@ -521,7 +520,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
 class _BookInfoRow extends StatelessWidget {
   const _BookInfoRow({
     required this.icon,
