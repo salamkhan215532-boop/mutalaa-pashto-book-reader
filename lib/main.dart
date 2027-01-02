@@ -268,15 +268,22 @@ class HomeScreen extends StatelessWidget {
 
   Future<void> _openContents(BuildContext context) async {
     final selectedLine = await Navigator.of(context).push<int>(
-      MaterialPageRoute<int>(builder: (_) => ContentsScreen(book: book)),
+      MaterialPageRoute<int>(
+        builder: (_) => ContentsScreen(book: book),
+      ),
     );
-    if (selectedLine != null) onOpenReader(selectedLine);
+
+    if (selectedLine != null) {
+      onOpenReader(selectedLine);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final currentChapter = book.chapters[book.chapterIndexAt(lastLine)];
+    final currentChapter =
+        book.chapters[book.chapterIndexAt(lastLine)];
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('مطالعه'),
@@ -285,10 +292,12 @@ class HomeScreen extends StatelessWidget {
             tooltip: darkMode ? 'رڼا بڼه' : 'تیاره بڼه',
             onPressed: () => onDarkModeChanged(!darkMode),
             icon: Icon(
-              darkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+              darkMode
+                  ? Icons.light_mode_rounded
+                  : Icons.dark_mode_rounded,
             ),
           ),
-          const IconButton(
+          IconButton(
             tooltip: 'اپلیکیشن بندول',
             onPressed: SystemNavigator.pop,
             icon: const Icon(Icons.exit_to_app_rounded),
@@ -298,6 +307,7 @@ class HomeScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
         children: [
+          // د کتاب اصلي پېژندپاڼه
           Container(
             padding: const EdgeInsets.all(26),
             decoration: BoxDecoration(
@@ -305,11 +315,15 @@ class HomeScreen extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: [Color(0xFF164B3D), Color(0xFF39735D)],
+                colors: [
+                  Color(0xFF164B3D),
+                  Color(0xFF39735D),
+                ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF164B3D).withValues(alpha: 0.20),
+                  color: const Color(0xFF164B3D)
+                      .withValues(alpha: 0.20),
                   blurRadius: 24,
                   offset: const Offset(0, 12),
                 ),
@@ -334,14 +348,15 @@ class HomeScreen extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 const Text(
-                  'د Word فایل د مؤلف معلومات: kamal',
+                  'مؤلف: مولانا محمد اسحاق ملاخیل',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFFE8EEE8),
-                    fontSize: 15,
-                    height: 1.7,
+                    fontSize: 17,
+                    height: 1.8,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -351,25 +366,21 @@ class HomeScreen extends StatelessWidget {
                   style: TextStyle(
                     color: Color(0xFFE8EEE8),
                     fontSize: 16,
-                    height: 1.7,
-                  ),
-                ),
-                const SizedBox(height: 22),
-                Text(
-                  'د محقق او ناشر جلا نومونه په ورکړل شوي Word فایل کې نه دي ښودل شوي.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.82),
-                    height: 1.7,
+                    height: 1.8,
                   ),
                 ),
               ],
             ),
           ),
+
           const SizedBox(height: 18),
+
+          // د کتاب فهرست
           FilledButton.icon(
             onPressed: () => _openContents(context),
-            icon: const Icon(Icons.format_list_bulleted_rounded),
+            icon: const Icon(
+              Icons.format_list_bulleted_rounded,
+            ),
             label: const Text('د فهرست پرانستل'),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -379,15 +390,22 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
+
           const SizedBox(height: 10),
+
+          // دوامداره مطالعه
           OutlinedButton.icon(
             onPressed: () => onOpenReader(lastLine),
             icon: const Icon(Icons.play_arrow_rounded),
-            label: Text('مطالعه روانه کړئ: ${currentChapter.title}'),
+            label: Text(
+              'مطالعه روانه کړئ: ${currentChapter.title}',
+            ),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 15),
             ),
           ),
+
+          // د مطالعې نښه شوی ځای
           if (bookmarks.isNotEmpty) ...[
             const SizedBox(height: 14),
             Card(
@@ -402,19 +420,26 @@ class HomeScreen extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                trailing: const Icon(Icons.chevron_left_rounded),
+                trailing: const Icon(
+                  Icons.chevron_left_rounded,
+                ),
                 onTap: () => onOpenReader(bookmarks.first),
               ),
             ),
           ],
-          const SizedBox(height: 20),
+
+          const SizedBox(height: 22),
+
+          // د کتاب سريزه
           Text(
             'سريزه',
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 8),
+
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),
@@ -424,13 +449,69 @@ class HomeScreen extends StatelessWidget {
                   for (final line in book.introductionLines)
                     if (line.trim().isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.only(
+                          bottom: 14,
+                        ),
                         child: SelectableText(
                           line,
                           textAlign: TextAlign.right,
-                          style: const TextStyle(fontSize: 18, height: 1.9),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            height: 1.9,
+                          ),
                         ),
                       ),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          // د کتاب د چمتو کوونکو معلومات
+          Text(
+            'د کتاب په اړه',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                children: const [
+                  _BookInfoRow(
+                    icon: Icons.person_rounded,
+                    title: 'مؤلف',
+                    value: 'مولانا محمد اسحاق ملاخیل',
+                  ),
+                  Divider(height: 24),
+                  _BookInfoRow(
+                    icon: Icons.fact_check_rounded,
+                    title: 'نظرثاني',
+                    value: 'مفتي رحیم الله احمدي',
+                  ),
+                  Divider(height: 24),
+                  _BookInfoRow(
+                    icon: Icons.account_balance_rounded,
+                    title: 'ناشر',
+                    value: 'جامعه تعلیم الاسلام، مارکو، ننګرهار',
+                  ),
+                  Divider(height: 24),
+                  _BookInfoRow(
+                    icon: Icons.design_services_rounded,
+                    title: 'ډیزاینر',
+                    value: 'رحیم الله احمدي',
+                  ),
+                  Divider(height: 24),
+                  _BookInfoRow(
+                    icon: Icons.phone_rounded,
+                    title: 'د اړیکې شمېره',
+                    value: '0775256211',
+                  ),
                 ],
               ),
             ),
@@ -441,6 +522,56 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+class _BookInfoRow extends StatelessWidget {
+  const _BookInfoRow({
+    required this.icon,
+    required this.title,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          icon,
+          color: theme.colorScheme.primary,
+          size: 23,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.secondary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                textAlign: TextAlign.right,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  height: 1.7,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
 class ContentsScreen extends StatelessWidget {
   const ContentsScreen({required this.book, super.key});
 
