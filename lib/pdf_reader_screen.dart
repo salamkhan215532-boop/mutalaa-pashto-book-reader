@@ -6,9 +6,11 @@ class PdfReaderScreen extends StatefulWidget {
   const PdfReaderScreen({
     super.key,
     this.initialPage = 1,
+    this.resumeLastPage = true,
   });
 
   final int initialPage;
+  final bool resumeLastPage;
 
   @override
   State<PdfReaderScreen> createState() => _PdfReaderScreenState();
@@ -41,10 +43,10 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     try {
       final preferences = await SharedPreferences.getInstance();
 
-      // که مخکې لوستل شوې پاڼه وي، هماغه پرانیستل کېږي.
-      // که نه وي، د ټاکل شوې لومړنۍ پاڼې څخه پیل کېږي.
-      final savedPage =
-          preferences.getInt(_lastPageKey) ?? widget.initialPage;
+      // د وروستۍ پاڼې پرانیستل یوازې هغه وخت چې resumeLastPage فعال وي.
+      final savedPage = widget.resumeLastPage
+          ? preferences.getInt(_lastPageKey) ?? widget.initialPage
+          : widget.initialPage;
 
       final savedBookmarks =
           preferences.getStringList(_bookmarksKey) ?? [];
@@ -113,7 +115,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
     if (!mounted) return;
 
     setState(() {
-      _currentPage = page;
+      _currentPage = page.clamp(1, _totalPages).toInt();
     });
 
     _savePage(page);
@@ -314,6 +316,8 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
 
                         final total = document.pagesCount;
 
+                        if (total <= 0) return;
+
                         setState(() {
                           _totalPages = total;
 
@@ -322,7 +326,9 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                               .toInt();
 
                           _bookmarks = _bookmarks
-                              .where((page) => page <= total)
+                              .where(
+                                (page) => page >= 1 && page <= total,
+                              )
                               .toList();
                         });
 
